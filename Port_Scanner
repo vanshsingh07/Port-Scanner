@@ -1,0 +1,50 @@
+import socket
+
+target = input("Enter Target IP / Domain: ")
+start_port = int(input("Enter start port: "))
+end_port = int(input("Enter end port: "))
+
+print("\n==============================")
+print(f"Scanning Target: {target}")
+print(f"Port Range: {start_port} - {end_port}")
+print("==============================\n")
+
+open_ports = []
+
+for port in range(start_port, end_port + 1):
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(0.3)   # fast scanning
+
+        result = s.connect_ex((target, port))
+
+        if result == 0:
+            print(f"[OPEN]   Port {port}")
+            open_ports.append(port)
+        else:
+            print(f"[CLOSED] Port {port}")
+
+        s.close()
+
+    except KeyboardInterrupt:
+        print("\nScan stopped by user.")
+        break
+
+    except socket.gaierror:
+        print("Hostname could not be resolved.")
+        break
+
+    except socket.error:
+        print("Could not connect to server.")
+        break
+
+print("\n==============================")
+print("Scan Completed")
+print("==============================")
+
+if open_ports:
+    print("Open Ports Found:")
+    for p in open_ports:
+        print(f" - Port {p}")
+else:
+    print("No open ports found.")
